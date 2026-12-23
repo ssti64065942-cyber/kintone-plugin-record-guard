@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>レコード入力・表示制御プラグイン 設定</title>
+</head>
+<body>
+  <div class="prg-config-container">
+    <div class="prg-config-header">
+      <h1 class="prg-config-title">🛡️ レコード入力・表示制御プラグイン 設定</h1>
+      <p class="prg-config-subtitle">
+        二重入力チェック・管理者以外のフィールドロック・関連レコード合計表示の3機能を一元管理します。
+      </p>
+    </div>
+
+    <!-- 移行・バックアップバー -->
+    <div class="prg-migration-bar">
+      <div class="prg-migration-info">
+        <strong>📥 旧3プラグイン設定の引き継ぎ / バックアップ</strong>
+        <span>同一アプリに有効化されている旧3プラグインから設定を自動取得、またはJSONファイルで入出力できます。</span>
+      </div>
+      <div class="prg-migration-actions">
+        <button type="button" id="prg-auto-migrate-btn" class="prg-btn prg-btn-accent">🔄 旧3プラグインから自動読込</button>
+        <button type="button" id="prg-import-json-btn" class="prg-btn prg-btn-secondary">📂 JSON読込</button>
+        <button type="button" id="prg-export-json-btn" class="prg-btn prg-btn-neutral">💾 JSON保存</button>
+        <input type="file" id="prg-import-file" accept=".json" style="display:none;">
+      </div>
+    </div>
+
+    <!-- タブ -->
+    <div class="prg-tabs" role="tablist">
+      <button type="button" class="prg-tab active" data-tab="dup">🚫 1. 二重入力チェック</button>
+      <button type="button" class="prg-tab" data-tab="lock">🔒 2. フィールドロック</button>
+      <button type="button" class="prg-tab" data-tab="rel">🧮 3. 関連レコード合計</button>
+    </div>
+
+    <!-- ==================== タブ1: 二重入力チェック ==================== -->
+    <div id="tab-dup" class="prg-tab-panel active">
+      <section class="prg-section">
+        <div class="prg-toggle-banner">
+          <label class="prg-toggle-label">
+            <input type="checkbox" id="dup-enabled" checked>
+            <strong>二重入力チェック機能を有効にする</strong>
+          </label>
+        </div>
+
+        <h2 class="prg-section-title">基本キー・強制重複チェック</h2>
+        <div class="prg-grid-2">
+          <div class="prg-field">
+            <label class="prg-label" for="dup-date-field">日付フィールド <span class="prg-required">必須</span></label>
+            <select id="dup-date-field" class="prg-input">
+              <option value="">-- 選択してください --</option>
+            </select>
+          </div>
+          <div class="prg-field">
+            <label class="prg-label" for="dup-property-field">物件フィールド <span class="prg-required">必須</span></label>
+            <select id="dup-property-field" class="prg-input">
+              <option value="">-- 選択してください --</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="prg-checkbox-box">
+          <input type="checkbox" id="dup-always-block">
+          <span>
+            <strong>日付・物件の強制重複チェックを有効にする（リアルタイム警告バナー付き）</strong>
+            <small>同じ日付×物件のレコードが既に存在する場合、入力中に赤色バナーで警告し保存をブロックします。</small>
+          </span>
+        </label>
+      </section>
+
+      <section class="prg-section">
+        <div class="prg-section-header">
+          <div>
+            <h2 class="prg-section-title">詳細チェック・変更禁止・空値補完ルール</h2>
+            <p class="prg-section-desc">条件に合致する項目の重複防止、既存値からの変更禁止（ロック）、空値の自動補完を設定します。</p>
+          </div>
+          <button type="button" id="dup-add-rule-btn" class="prg-btn prg-btn-secondary prg-btn-xs">＋ ルール追加</button>
+        </div>
+        <table class="prg-table">
+          <thead>
+            <tr>
+              <th>フィールド</th>
+              <th style="width:140px;">条件</th>
+              <th style="width:120px;">比較値 / 補完値</th>
+              <th style="width:75px;text-align:center;">変更禁止</th>
+              <th style="width:75px;text-align:center;">空値補完</th>
+              <th style="width:65px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="dup-criteria-tbody"></tbody>
+        </table>
+      </section>
+
+      <section class="prg-section">
+        <div class="prg-section-header">
+          <div>
+            <h2 class="prg-section-title">入力レコードの除外条件（チェックをスキップ）</h2>
+            <p class="prg-section-desc">保存しようとしているレコードが以下の条件に合致する場合、重複チェックを行いません。</p>
+          </div>
+          <button type="button" id="dup-add-exc-btn" class="prg-btn prg-btn-secondary prg-btn-xs">＋ 除外追加</button>
+        </div>
+        <table class="prg-table">
+          <thead>
+            <tr><th>フィールド</th><th style="width:140px;">条件</th><th style="width:160px;">値</th><th style="width:65px;">操作</th></tr>
+          </thead>
+          <tbody id="dup-exc-tbody"></tbody>
+        </table>
+      </section>
+
+      <section class="prg-section">
+        <div class="prg-section-header">
+          <div>
+            <h2 class="prg-section-title">既存レコードの判定除外条件（重複対象から外す）</h2>
+            <p class="prg-section-desc">登録済みの既存レコードのうち、以下の条件に合致するレコードは重複とみなさず無視します。</p>
+          </div>
+          <button type="button" id="dup-add-exist-exc-btn" class="prg-btn prg-btn-secondary prg-btn-xs">＋ 既存除外追加</button>
+        </div>
+        <table class="prg-table">
+          <thead>
+            <tr><th>フィールド</th><th style="width:140px;">条件</th><th style="width:160px;">値</th><th style="width:65px;">操作</th></tr>
+          </thead>
+          <tbody id="dup-exist-exc-tbody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ==================== タブ2: フィールドロック ==================== -->
+    <div id="tab-lock" class="prg-tab-panel">
+      <section class="prg-section">
+        <div class="prg-toggle-banner">
+          <label class="prg-toggle-label">
+            <input type="checkbox" id="lock-enabled" checked>
+            <strong>フィールドロック機能を有効にする</strong>
+          </label>
+        </div>
+
+        <h2 class="prg-section-title">表示オプション</h2>
+        <div class="prg-grid-2">
+          <label class="prg-checkbox-box">
+            <input type="checkbox" id="lock-show-highlight" checked>
+            <span>
+              <strong>ロック対象フィールドのラベルを赤色強調する</strong>
+              <small>一般ユーザーに編集不可であることを視覚的に示します</small>
+            </span>
+          </label>
+          <label class="prg-checkbox-box">
+            <input type="checkbox" id="lock-show-note" checked>
+            <span>
+              <strong>「(編集できません)」の注釈を表示する</strong>
+              <small>ラベルの下に赤字の注釈テキストを追加します</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="prg-section">
+        <div class="prg-grid-2">
+          <div>
+            <div class="prg-section-header" style="margin-bottom:8px;">
+              <h2 class="prg-section-title" style="margin:0;">ロック対象フィールド (<span id="lock-field-count">0</span>)</h2>
+            </div>
+            <input type="text" id="lock-field-search" class="prg-input" placeholder="フィールド名・コードで検索..." style="margin-bottom:8px;">
+            <div id="lock-field-list" class="prg-check-list">読み込み中...</div>
+          </div>
+          <div>
+            <div class="prg-section-header" style="margin-bottom:8px;">
+              <h2 class="prg-section-title" style="margin:0;">編集を許可する管理者ユーザー (<span id="lock-user-count">0</span>)</h2>
+            </div>
+            <input type="text" id="lock-user-search" class="prg-input" placeholder="氏名・ログイン名で検索..." style="margin-bottom:8px;">
+            <div id="lock-user-list" class="prg-check-list">読み込み中...</div>
+            <div class="prg-help">※ 未選択の場合、全ユーザーがロック対象フィールドを編集不可になります。</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== タブ3: 関連レコード合計 ==================== -->
+    <div id="tab-rel" class="prg-tab-panel">
+      <section class="prg-section">
+        <div class="prg-toggle-banner">
+          <label class="prg-toggle-label">
+            <input type="checkbox" id="rel-enabled" checked>
+            <strong>関連レコード合計表示機能を有効にする</strong>
+          </label>
+        </div>
+
+        <div class="prg-section-header">
+          <div>
+            <h2 class="prg-section-title">関連レコード一覧ごとの合計設定</h2>
+            <p class="prg-section-desc">レコード詳細画面で、指定した関連レコード一覧テーブルの末尾に合計行を自動追加します。</p>
+          </div>
+          <button type="button" id="rel-add-setting-btn" class="prg-btn prg-btn-secondary">＋ 関連レコード設定を追加</button>
+        </div>
+        <div id="rel-settings-container" class="prg-rel-list"></div>
+      </section>
+    </div>
+
+    <div class="prg-footer">
+      <button type="button" id="cancel-button" class="prg-btn prg-btn-neutral">キャンセル</button>
+      <button type="button" id="save-button" class="prg-btn prg-btn-primary">設定を保存</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Secrets / Keys
+*.ppk
+.env
+.env.*
+
+# Dependencies & Build artifacts
+node_modules/
+dist/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db

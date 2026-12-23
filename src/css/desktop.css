@@ -1,0 +1,59 @@
+/* ==========================================
+   Duplicate Check Realtime Warning Banner
+   ========================================== */
+.prg-dup-banner {
+  background: #d32f2f;
+  color: #ffffff;
+  padding: 10px 16px;
+  margin: 6px 0;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+}
+
+.prg-dup-banner-sub {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.prg-dup-banner a {
+  color: #ffffff !important;
+  text-decoration: underline !important;
+  font-weight: 700;
+  margin-right: 10px;
+}
+
+/* ==========================================
+   Field Lock Highlight & Note
+   ========================================== */
+.prg-lock-highlight .control-label-gaia,
+.prg-lock-highlight .field-label,
+.prg-lock-highlight .control-label {
+  color: #c62b2b !important;
+  font-weight: 700 !important;
+}
+
+.prg-lock-note {
+  color: #c62b2b !important;
+  font-weight: 700 !important;
+  margin-top: 4px !important;
+  font-size: 12px !important;
+}
+
+/* ==========================================
+   Related Records Summary Row
+   ========================================== */
+tr.prg-rel-summary-row {
+  background-color: #e8f4f8 !important;
+  font-weight: 700 !important;
+  border-top: 2px solid #3498db !important;
+}
+
+tr.prg-rel-summary-row td {
+  padding: 10px !important;
+  text-align: right !important;
+  color: #2c3e50 !important;
+  font-weight: 700 !important;
+}

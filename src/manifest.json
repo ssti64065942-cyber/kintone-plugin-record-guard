@@ -1,0 +1,40 @@
+{
+  "manifest_version": 1,
+  "version": "1.0.1",
+  "type": "APP",
+  "name": {
+    "ja": "レコード入力・表示制御プラグイン",
+    "en": "Record Guard & Related Summary Plugin"
+  },
+  "description": {
+    "ja": "二重入力チェック・管理者以外のフィールドロック・関連レコード一覧の合計表示の3機能を1つに統合したプラグインです。",
+    "en": "Integrates duplicate check, non-admin field lock, and related records total display into a single plugin."
+  },
+  "homepage_url": {
+    "ja": "https://github.com/ssti64065942-cyber/kintone-plugin-record-guard/blob/main/README.md",
+    "en": "https://github.com/ssti64065942-cyber/kintone-plugin-record-guard/blob/main/README.md"
+  },
+  "icon": "image/icon.png",
+  "desktop": {
+    "js": [
+      "js/desktop.js"
+    ],
+    "css": [
+      "css/desktop.css"
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  },
+  "config": {
+    "html": "html/config.html",
+    "js": [
+      "js/config.js"
+    ],
+    "css": [
+      "css/config.css"
+    ],
+    "required_params": []
+  }
+}
